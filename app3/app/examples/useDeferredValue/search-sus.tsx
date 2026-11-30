@@ -10,7 +10,7 @@ type SearchProps = {
     genres: Array<string>
 }
 export default function SearchSus(children: SearchProps) {
-     const {searchQuery, setSearchQuery, setFetching} = consumeContext<SearchContextType>(SearchContext);
+     const {searchQuery, setSearchQuery, setFetching, setList, SUSPENSE_ON, searchRef} = consumeContext<SearchContextType>(SearchContext);
     const { genres } = children;
     const [movie, setMovie] = useState<string>('');
     const [genre, setGenre] = useState<string>('');
@@ -20,18 +20,30 @@ export default function SearchSus(children: SearchProps) {
         genre: genre
     });
 
-    const {setList} = consumeContext<SearchContextType>(SearchContext);
+   
 
     useEffect(() => {
 
         if(searchQuery){
-            setFetching(searchMovies(searchQuery));
+            if(SUSPENSE_ON){
+
+                setFetching(searchMovies(searchQuery));
+            } else {
+
+                const fetch = async () => {
+
+                    setList( await searchMovies(searchQuery));
+                };
+
+                fetch();
+            }
         }
 
-    }, [searchQuery, setList])
+    }, [searchQuery, setList, setFetching])
 
     const handleSearchParams = (value: string, type: string = "movie") => {
         if (type == "movie") {
+            searchRef.current = value;
             setMovie(value)
             params.set('title', value)
             if (value == "") params.delete('title')
